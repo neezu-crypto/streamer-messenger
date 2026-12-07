@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f5f8ff">
   <meta name="description" content="공개 프로필로 스트리머와 대화하는 메신저">
   <title>스트리머 메신저</title>
-  <link rel="stylesheet" href="styles.css?v=20261122-ui7">
+  <link rel="stylesheet" href="styles.css?v=20261207-rs2">
   <link rel="stylesheet" href="tutorial.css?v=20261116-tutorial2">
   <link rel="stylesheet" href="tamagotchi-care.css?v=20261116-pet1">
   <link rel="stylesheet" href="messenger-pet.css?v=20261116-pet1">
@@ -426,15 +426,41 @@
     </section>
   </dialog>
 
+  <dialog class="app-dialog roomself-notice-dialog" id="roomself-notice-dialog" aria-labelledby="roomself-notice-title">
+    <section class="dialog-card">
+      <button class="dialog-close" id="close-roomself-notice" type="button" aria-label="안내 닫기" title="안내 닫기">×</button>
+      <h2 id="roomself-notice-title">방셀 전송 시 안내</h2>
+      <ul class="roomself-notice-list">
+        <li><strong>성인 인증이 없어요.</strong> 미성년자도 받을 수 있다는 전제로 보내 주세요.</li>
+        <li><strong>보낼 수 없는 이미지</strong> — 음란물, 신체 노출·성적 행위가 담긴 이미지, 청소년에게 유해한 선정적 이미지, 미성년자가 나오는 성적 이미지. 비공개·유료 판매여도 같아요.</li>
+        <li><strong>판매·결제·환불</strong>은 스트리머와 팬 사이의 일이에요. 서비스는 중개하거나 대금을 받지 않아요.</li>
+        <li><strong>받은 방셀을 다른 곳에 올리거나 퍼뜨리면 안 돼요.</strong></li>
+        <li>위반 이미지는 신고되면 관리자가 확인해 삭제하고, 방셀 전송이나 서비스 이용이 제한될 수 있어요. 법령상 신고 의무가 있는 이미지는 관계 기관에 신고해요.</li>
+      </ul>
+      <p class="fine-print"><a href="terms.html" target="_blank" rel="noopener" title="이용약관 3장 이미지와 이용자 콘텐츠를 새 탭에서 열어요">이용약관 전문 보기 ↗</a></p>
+      <button class="button button-primary full-width" id="roomself-notice-ok" type="button" title="안내를 닫고 방셀 보내기로 돌아가요">확인했어요</button>
+    </section>
+  </dialog>
   <dialog class="app-dialog" id="roomself-dialog">
     <section class="dialog-card roomself-card" aria-labelledby="roomself-title">
       <button class="dialog-close" id="close-roomself" type="button" aria-label="닫기">×</button>
       <p class="eyebrow">PRIVATE ROOM PHOTO</p><h2 id="roomself-title">방셀 보내기</h2>
       <p class="dialog-copy" id="roomself-recipient-copy">선택한 팬에게만 전달돼요.</p>
-      <label class="field-label" for="roomself-file">이미지 선택</label>
-      <input class="text-input" id="roomself-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-      <p class="gallery-inline-help">JPG, PNG, WebP, GIF · 15MB 이하. 메신저 비공개 버킷에 저장되며 공개 갤러리에 등록되지 않습니다.</p>
-      <img id="roomself-preview" class="roomself-preview" alt="전송할 방셀 미리보기" hidden>
+      <button class="roomself-notice-link" id="roomself-notice-open" type="button" title="방셀로 보낼 수 있는 이미지 기준과 주의할 점을 봐요" aria-haspopup="dialog">ⓘ 방셀 전송 시 안내</button>
+      <label class="roomself-drop" id="roomself-drop" for="roomself-file" title="눌러서 보낼 사진을 고르거나, 사진을 여기로 끌어다 놓아요">
+        <input class="roomself-file-input" id="roomself-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="roomself-file-help">
+        <span class="roomself-drop-empty" id="roomself-drop-empty">
+          <span class="roomself-drop-icon" aria-hidden="true">＋</span>
+          <strong>보낼 사진 고르기</strong>
+          <small>눌러서 고르거나 여기로 끌어다 놓아요</small>
+        </span>
+        <img id="roomself-preview" class="roomself-preview" alt="전송할 방셀 미리보기" hidden>
+      </label>
+      <div class="roomself-file-meta" id="roomself-file-meta" hidden>
+        <span class="roomself-file-name" id="roomself-file-name"></span>
+        <button class="roomself-file-change" id="roomself-file-change" type="button" title="다른 사진으로 바꿔요">다른 사진</button>
+      </div>
+      <p class="gallery-inline-help" id="roomself-file-help">JPG·PNG·WebP·GIF · 15MB 이하 · 비공개 저장, 공개 갤러리에 올라가지 않아요</p>
       <button class="button button-primary full-width" id="roomself-send" type="button" disabled>이미지를 선택해 주세요</button>
       <p class="gallery-inline-status" id="roomself-status" role="status" aria-live="polite" hidden></p>
     </section>
@@ -558,7 +584,7 @@
   <div class="app-toast" id="app-toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="js/devbar-links.js?v=20261128-kit4"></script>
-  <script type="module" src="js/app.js?v=20261128-kit4"></script>
+  <script type="module" src="js/app.js?v=20261207-rs2"></script>
   <script type="module">
     import { mountMessengerTutorial } from './js/tutorial.js?v=20261122-tip1';
     import { initMessengerPet } from './js/messenger-pet.js?v=20261116-pet1';

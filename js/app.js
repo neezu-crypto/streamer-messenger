@@ -4937,6 +4937,7 @@ function openRoomselfDialog(fan) {
   state.roomselfTargetUid = fan.uid;
   $('#roomself-recipient-copy').textContent = `${fan.profile && fan.profile.nickname || '선택한 팬'}님에게만 전달돼요. 갤러리에는 공개되지 않습니다.`;
   $('#roomself-file').value = ''; $('#roomself-preview').hidden = true; $('#roomself-preview').removeAttribute('src');
+  $('#roomself-drop-empty').hidden = false; $('#roomself-file-meta').hidden = true; $('#roomself-drop').classList.remove('has-file');
   $('#roomself-send').disabled = true; $('#roomself-send').textContent = '이미지를 선택해 주세요';
   $('#roomself-status').hidden = true; openDialog('roomself-dialog');
 }
@@ -6235,13 +6236,28 @@ function bindEvents() {
   $('#image-viewer-dialog').addEventListener('click', (event) => { if (event.target === $('#image-viewer-dialog')) closeDialog('image-viewer-dialog'); });
   $('#image-viewer-dialog').addEventListener('close', () => { imageViewerToken += 1; $('#image-viewer-image').removeAttribute('src'); });
   $('#close-roomself').addEventListener('click', () => closeDialog('roomself-dialog'));
+  // 방셀 전송 시 안내(2026-12-07): 보내기 창 위에 작은 안내 창을 겹쳐 띄운다. 닫으면 보내기 창은 그대로.
+  $('#roomself-notice-open').addEventListener('click', () => openDialog('roomself-notice-dialog'));
+  ['#close-roomself-notice', '#roomself-notice-ok'].forEach((sel) => $(sel).addEventListener('click', () => closeDialog('roomself-notice-dialog')));
   $('#roomself-file').addEventListener('change', () => {
     const file = $('#roomself-file').files && $('#roomself-file').files[0]; const preview = $('#roomself-preview'); const button = $('#roomself-send'); const status = $('#roomself-status');
-    if (!file) { preview.hidden = true; button.disabled = true; return; }
+    const showEmpty = () => { preview.hidden = true; $('#roomself-drop-empty').hidden = false; $('#roomself-file-meta').hidden = true; $('#roomself-drop').classList.remove('has-file'); };
+    if (!file) { showEmpty(); button.disabled = true; return; }
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) || file.size > 15 * 1024 * 1024) {
-      status.hidden = false; status.textContent = 'JPG, PNG, WebP, GIF 형식의 15MB 이하 이미지를 선택해 주세요.'; button.disabled = true; return;
+      showEmpty(); status.hidden = false; status.textContent = 'JPG, PNG, WebP, GIF 형식의 15MB 이하 이미지를 선택해 주세요.'; button.disabled = true; return;
     }
+    if (preview.src.startsWith('blob:')) URL.revokeObjectURL(preview.src);
     status.hidden = true; preview.src = URL.createObjectURL(file); preview.hidden = false; button.disabled = false; button.textContent = '선택한 팬에게 비공개 전송';
+    $('#roomself-drop-empty').hidden = true; $('#roomself-drop').classList.add('has-file');
+    $('#roomself-file-name').textContent = `${file.name} · ${file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(file.size / 1024)) + 'KB'}`; $('#roomself-file-meta').hidden = false;
+  });
+  // 사진 끌어다 놓기·다른 사진 고르기(2026-12-07)
+  $('#roomself-file-change').addEventListener('click', () => $('#roomself-file').click());
+  ['dragenter', 'dragover'].forEach((type) => $('#roomself-drop').addEventListener(type, (event) => { event.preventDefault(); $('#roomself-drop').classList.add('dragging'); }));
+  ['dragleave', 'drop'].forEach((type) => $('#roomself-drop').addEventListener(type, () => $('#roomself-drop').classList.remove('dragging')));
+  $('#roomself-drop').addEventListener('drop', (event) => {
+    event.preventDefault(); const files = event.dataTransfer && event.dataTransfer.files; if (!files || !files.length) return;
+    const input = $('#roomself-file'); input.files = files; input.dispatchEvent(new Event('change'));
   });
   $('#roomself-send').addEventListener('click', uploadAndSendRoomself);
   $('#gallery-inline-upload').addEventListener('click', uploadGalleryImageFromPicker);

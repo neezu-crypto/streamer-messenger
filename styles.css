@@ -1352,3 +1352,32 @@ ol.fs-fans{counter-reset:fs}ol.fs-fans .fs-fan::before{counter-increment:fs;cont
 .room-entry-status{display:flex;align-items:center;gap:10px;margin:0;color:#4b5874;font-size:13px}
 @keyframes res-shine{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.res-b{animation:none}}
+
+/* 방셀 전송 시 안내(2026-12-07) */
+.roomself-notice-link{align-self:flex-start;margin:-6px 0 0;padding:4px 9px;border:1px solid rgba(199,84,98,.25);border-radius:999px;background:#fff5f6;color:#b24d5c;font-size:11px;font-weight:700;cursor:pointer}
+.roomself-notice-link:hover,.roomself-notice-link:focus-visible{background:#ffe9ec;outline:2px solid rgba(199,84,98,.25);outline-offset:2px}
+.roomself-notice-dialog{width:min(380px,calc(100% - 28px))}
+.roomself-notice-dialog .dialog-card{padding:24px 22px 20px}
+.roomself-notice-dialog h2{font-size:17px;margin-right:36px}
+.roomself-notice-list{margin:6px 0 0;padding-left:18px;color:#56637a;font-size:12px;line-height:1.6;display:grid;gap:7px}
+.roomself-notice-list strong{color:#2f3a52}
+.roomself-notice-dialog .fine-print a{color:#6a7fd8}
+
+/* 방셀 사진 고르기(2026-12-07) */
+.roomself-drop{position:relative;display:grid;place-items:center;min-height:168px;padding:14px;border:2px dashed rgba(110,134,214,.38);border-radius:18px;background:linear-gradient(180deg,#f7f9ff,#eef3ff);cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.roomself-drop:hover,.roomself-drop:focus-within,.roomself-drop.dragging{border-color:#7f97ef;background:#eaf0ff}
+.roomself-drop:focus-within{outline:3px solid rgba(100,128,235,.18);outline-offset:2px}
+.roomself-drop.has-file{min-height:0;padding:8px;border-style:solid;border-color:rgba(126,148,185,.25);background:#f4f6fb}
+.roomself-file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.roomself-drop-empty{display:grid;justify-items:center;gap:5px;text-align:center;color:#66758f}
+.roomself-drop-empty[hidden]{display:none}
+.roomself-drop-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:4px;border-radius:15px;background:linear-gradient(145deg,#8ca4ff,#5979ec);color:#fff;font-size:24px;font-weight:700;box-shadow:0 8px 18px rgba(89,121,236,.25)}
+.roomself-drop-empty strong{color:#2f3a52;font-size:14px}
+.roomself-drop-empty small{font-size:11px;color:#8794ab}
+#roomself-dialog .roomself-drop .roomself-preview{border:0;background:transparent}
+.roomself-file-meta{display:flex;align-items:center;gap:8px;margin-top:-4px}
+.roomself-file-meta[hidden]{display:none}
+.roomself-file-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#66758f;font-size:11px}
+.roomself-file-change{flex:none;padding:6px 11px;border:1px solid rgba(110,134,214,.3);border-radius:10px;background:#fff;color:#5873df;font-size:11px;font-weight:700;cursor:pointer}
+.roomself-file-change:hover,.roomself-file-change:focus-visible{background:#eef2ff}
+#roomself-dialog .gallery-inline-help{margin:-4px 0 0}
