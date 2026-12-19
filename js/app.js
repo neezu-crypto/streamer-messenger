@@ -3102,6 +3102,29 @@ function syncRoomMarketQuoteListeners() {
 
 const ROOM_MARKET_PRICE_HISTORY_MAX = 20;
 
+// 데이터 절감(2026-12-20): 주식시장 공개 종목·미니차트는 정적 파일(1분마다 갱신)에서 읽는다.
+// 같은 30초 안의 요청은 CDN 사본을 함께 쓰고, 이 탭에서는 1분 동안 다시 받지 않는다.
+const STOCK_STATIC_URL = 'https://storage.googleapis.com/soop-stock-market-fanpage-public/stock-market/v1/stocks.json';
+let stockStaticCache = { at: 0, promise: null };
+// 종목 하나의 미니차트(수백 바이트). 파일이 없으면(404) 미니차트가 없는 종목이라 빈 배열, 받지 못하면 undefined.
+function loadStockSparkFile(stockId) {
+  const url = `https://storage.googleapis.com/soop-stock-market-fanpage-public/stock-market/v1/spark/${encodeURIComponent(stockId)}.json?m=${Math.floor(Date.now() / 30000)}`;
+  return fetch(url)
+    .then((response) => (response.status === 404 ? { sp: [] } : response.ok ? response.json() : null))
+    .then((data) => (data && Array.isArray(data.sp) ? data.sp : undefined))
+    .catch(() => undefined);
+}
+function loadStockStatic() {
+  const now = Date.now();
+  if (stockStaticCache.promise && now - stockStaticCache.at < 60000) return stockStaticCache.promise;
+  const promise = fetch(`${STOCK_STATIC_URL}?m=${Math.floor(now / 30000)}`)
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => (data && data.stocks) || null)
+    .catch(() => null);
+  stockStaticCache = { at: now, promise };
+  return promise;
+}
+
 function recordRoomMarketPriceTick(stockId, rawPrice) {
   const price = Number(rawPrice);
   if (!Number.isFinite(price) || price <= 0) return;
@@ -3118,9 +3141,12 @@ async function seedRoomMarketSparkline(stockId) {
   const roomId = state.room?.roomId;
   const { marketDb, ref, get } = api();
   try {
-    const snapshot = await get(ref(marketDb, `sparklines/${stockId}`));
+    const staticSparkline = await loadStockSparkFile(stockId);
+    const savedRaw = staticSparkline !== undefined
+      ? staticSparkline
+      : (await get(ref(marketDb, `sparklines/${stockId}`))).val(); // 정적 파일을 못 받았을 때만 RTDB
     if (!state.room || state.room.roomId !== roomId || !getRoomStreamerMarketStockEntries().some(([id]) => id === stockId)) return;
-    const savedHistory = (Array.isArray(snapshot.val()) ? snapshot.val() : [])
+    const savedHistory = (Array.isArray(savedRaw) ? savedRaw : [])
       .map(Number).filter((price) => Number.isFinite(price) && price > 0)
       .slice(-ROOM_MARKET_PRICE_HISTORY_MAX);
     const liveHistory = state.roomMarketPriceHistory[stockId] || [];
@@ -3221,17 +3247,30 @@ async function openRoomMarketAddDialog() {
   openDialog('room-market-add-dialog');
   if (!state.roomMarketStockCatalog.length) {
     try {
-      const { marketDb, ref, get } = api();
-      const snapshot = await get(ref(sharedDb, 'streamerNames'));
+      const staticStocks = await loadStockStatic();
       if (!state.room || state.room.roomId !== roomId) return;
-      const matches = selectRoomStreamerMarketEntries(
-        Object.entries(snapshot.val() || {}).map(([id, name]) => ({ id, name: String(name || '') })),
-        (entry) => entry.name,
-      );
-      const stockSnapshots = await Promise.all(matches.map((entry) => get(ref(marketDb, `stocksPublic/${entry.id}`))));
-      if (!state.room || state.room.roomId !== roomId) return;
-      state.roomMarketStockCatalog = stockSnapshots.map((stockSnapshot, index) => ({ ...(stockSnapshot.val() || {}), id: matches[index].id }))
-        .filter((stock) => stock.name && Number.isFinite(Number(stock.price)) && isRoomStreamerMarketStockName(stock.name));
+      if (staticStocks) {
+        // 정적 파일 한 번으로 이름 찾기와 현재가를 함께 얻는다(streamerNames 전체·종목별 RTDB 읽기 없음).
+        const matches = selectRoomStreamerMarketEntries(
+          Object.entries(staticStocks).map(([id, stock]) => ({ ...(stock || {}), id, name: String(stock?.name || '') })),
+          (entry) => entry.name,
+        );
+        state.roomMarketStockCatalog = matches
+          .map(({ sp, ...stock }) => stock)
+          .filter((stock) => stock.name && Number.isFinite(Number(stock.price)) && isRoomStreamerMarketStockName(stock.name));
+      } else {
+        const { marketDb, ref, get } = api();
+        const snapshot = await get(ref(sharedDb, 'streamerNames'));
+        if (!state.room || state.room.roomId !== roomId) return;
+        const matches = selectRoomStreamerMarketEntries(
+          Object.entries(snapshot.val() || {}).map(([id, name]) => ({ id, name: String(name || '') })),
+          (entry) => entry.name,
+        );
+        const stockSnapshots = await Promise.all(matches.map((entry) => get(ref(marketDb, `stocksPublic/${entry.id}`))));
+        if (!state.room || state.room.roomId !== roomId) return;
+        state.roomMarketStockCatalog = stockSnapshots.map((stockSnapshot, index) => ({ ...(stockSnapshot.val() || {}), id: matches[index].id }))
+          .filter((stock) => stock.name && Number.isFinite(Number(stock.price)) && isRoomStreamerMarketStockName(stock.name));
+      }
     } catch (error) {
       $('#room-market-search-results').innerHTML = '<p class="room-market-empty">종목 목록을 불러오지 못했습니다.</p>';
       return;
