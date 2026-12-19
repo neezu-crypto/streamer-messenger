@@ -7,3 +7,7 @@ functions/
 
 # 내부 문서(기획·설계·심사 준비)는 로컬 전용
 docs/
+
+# RTDB 규칙 파일은 로컬 전용(2026-12-20)
+database.rules.json
+*.database.rules.json
