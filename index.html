@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <script type="module" src="./maintenance-admin-gate.js?v=20261202-onyu"></script>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://neezu-crypto.github.io https://www.gstatic.com https://apis.google.com https://developers.kakao.com https://t1.kakaocdn.net https://www.google.com https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://neezu-crypto.github.io https://fonts.googleapis.com; font-src 'self' https://neezu-crypto.github.io https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' https://neezu-crypto.github.io https://*.firebaseio.com wss://*.firebaseio.com https://us-central1-soop-stock-market.cloudfunctions.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://storage.googleapis.com https://chapi.sooplive.com https://*.r2.cloudflarestorage.com https://*.kakao.com https://www.gstatic.com https://apis.google.com https://www.google.com; frame-src https://soop-stock-market.firebaseapp.com https://*.kakao.com https://www.google.com https://www.youtube-nocookie.com https://play.sooplive.com https://vod.sooplive.com https://*.firebaseio.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <script type="module" src="./maintenance-admin-gate.js?v=20261202-onyu"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#f5f8ff">
   <meta name="description" content="공개 프로필로 스트리머와 대화하는 메신저">
@@ -585,11 +586,6 @@
 
   <script type="module" src="js/devbar-links.js?v=20261128-kit4"></script>
   <script type="module" src="js/app.js?v=20261220-stockspark"></script>
-  <script type="module">
-    import { mountMessengerTutorial } from './js/tutorial.js?v=20261122-tip1';
-    import { initMessengerPet } from './js/messenger-pet.js?v=20261116-pet1';
-    initMessengerPet();
-    mountMessengerTutorial();
-  </script>
+  <script type="module" src="js/boot.js?v=20261230-csp1"></script>
 </body>
 </html>
